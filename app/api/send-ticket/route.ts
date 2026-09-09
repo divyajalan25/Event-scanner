@@ -30,11 +30,18 @@ export async function POST(request: Request) {
     }
 
     // ── Pick the right SMTP account ───────────────────────────────────────────
+    if (SMTP_ACCOUNTS.length === 0) {
+      return NextResponse.json(
+        { success: false, error: 'No SMTP accounts configured. Check SMTP_USER/SMTP_PASS env vars.' },
+        { status: 500 }
+      );
+    }
+
     // accountIndex is calculated ONCE by the Admin frontend before the batch
     // loop starts, and passed here — so we never hit the DB per email request.
     // Falls back to 0 (primary account) if not provided.
     const accountIndex = Math.min(
-      typeof rawAccountIndex === 'number' ? rawAccountIndex : 0,
+      Math.max(0, Number.isInteger(rawAccountIndex) ? rawAccountIndex : 0),
       SMTP_ACCOUNTS.length - 1           // clamp to last available account
     );
     const activeAccount = SMTP_ACCOUNTS[accountIndex];
