@@ -253,7 +253,7 @@ export async function POST(request: Request) {
   <!-- PREHEADER -->
   <div esd-text="true" class="esd-text"
     style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent; font-size: 1px; line-height: 1px">
-    Your official digital entry pass for MISTER &amp; MISS YEAR
+    Your official digital entry pass for MISTER &amp; MISS — BATCH EDITION 2026.
   </div>
 
   <!-- OUTER BACKGROUND -->
@@ -348,7 +348,7 @@ export async function POST(request: Request) {
                 style="text-align: center; color: #ffffff; font-size: 28px; line-height: 34px; font-weight: 900">
                 HELLO
                 <span style="color: #B5121B">
-                  ${name}
+                  ${name.toUppercase()}
                 </span>
               </div>
               <p style="color: #b8b8b8; font-size: 15px; line-height: 25px; text-align: center; margin: 16px 0 0">
@@ -376,7 +376,7 @@ export async function POST(request: Request) {
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #ffffff; font-size: 15px; line-height: 22px; font-weight: bold; margin-top: 5px">
-                      ${name}
+                      ${name.toUppercase()}
                     </div>
                   </td>
                 </tr>
@@ -388,7 +388,7 @@ export async function POST(request: Request) {
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #B5121B; font-size: 16px; line-height: 22px; font-weight: 900; letter-spacing: .5px; margin-top: 5px">
-                      ${registrationNumber}
+                      ${registrationNumber.toUppercase()}
                     </div>
                   </td>
                 </tr>
@@ -413,9 +413,8 @@ export async function POST(request: Request) {
                     <div esd-text="true" class="esd-text"
                       style="color: #ffffff; font-size: 15px; line-height: 22px; font-weight: bold; margin-top: 5px">
                       MISTER &amp; MISS — BATCH EDITION 2026
-                      6:00 to 10:00 pm 
-                      QR can be scanned only once &amp; valid till 8:00pm
-                      </div>
+                      6:00 to 10;
+                    </div>
                   </td>
                 </tr>
                 <tr>
@@ -536,11 +535,11 @@ export async function POST(request: Request) {
                     </table>
                     <div esd-text="true" class="esd-text"
                       style="color: #ffffff; font-size: 15px; line-height: 22px; font-weight: 900; margin-top: 20px">
-                      ${name}
+                      ${name.toUppercase()}
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #B5121B; font-size: 12px; line-height: 18px; font-weight: bold; margin-top: 5px; letter-spacing: .5px">
-                      ${registrationNumber}
+                      ${registrationNumber.toUppercase()}
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #777777; font-size: 10px; line-height: 17px; margin-top: 15px">
@@ -615,10 +614,6 @@ export async function POST(request: Request) {
 
               <div style="font-size:13px;line-height:20px;color:#aaa;">
                 VIT Bhopal University
-              </div>
-
-              <div style="font-size:13px;line-height:20px;color:#aaa;">
-              
               </div>
 
               <div style="height:1px;line-height:1px;background:#292929;margin:22px 0;"></div>
