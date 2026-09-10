@@ -413,7 +413,7 @@ export async function POST(request: Request) {
                     <div esd-text="true" class="esd-text"
                       style="color: #ffffff; font-size: 15px; line-height: 22px; font-weight: bold; margin-top: 5px">
                       MISTER &amp; MISS — BATCH EDITION 2026
-                      6:00 to 10;
+                      6:00 to 10:00pm
                     </div>
                   </td>
                 </tr>
