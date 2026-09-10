@@ -2,7 +2,7 @@
     "crons": [
         {
             "path": "/api/email-worker",
-            "schedule": "*/30 * * * *"
+            "schedule": "*/40 * * * *"
         }
     ]
 }
