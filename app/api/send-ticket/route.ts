@@ -253,7 +253,7 @@ export async function POST(request: Request) {
   <!-- PREHEADER -->
   <div esd-text="true" class="esd-text"
     style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent; font-size: 1px; line-height: 1px">
-    Your official digital entry pass for MISTER &amp; MISS — BATCH EDITION 2026.
+    Your official digital entry pass for MISTER &amp; MISS YEAR
   </div>
 
   <!-- OUTER BACKGROUND -->
@@ -318,12 +318,6 @@ export async function POST(request: Request) {
           <tr>
             <td align="center" esd-text="true" class="esd-text"
               style="padding: 42px 28px 45px; background-color: #080808">
-              <div esd-text="true" class="esd-text"
-                style="color: #C21824; font-size: 12px; line-height: 18px; font-weight: bold; letter-spacing: 3px; margin-bottom: 14px">
-                <p>
-                  MISTER &amp; MISS&nbsp;&nbsp;•&nbsp;&nbsp;BATCH EDITION 2026
-                </p>
-              </div>
               <div esd-text="true" class="hero-title esd-text"
                 style="color: #ffffff; font-size: 42px; line-height: 50px; font-weight: 900; letter-spacing: -1px">
                 YOUR
@@ -354,7 +348,7 @@ export async function POST(request: Request) {
                 style="text-align: center; color: #ffffff; font-size: 28px; line-height: 34px; font-weight: 900">
                 HELLO
                 <span style="color: #B5121B">
-                  ${name.toUpperCase()}
+                  ${name}
                 </span>
               </div>
               <p style="color: #b8b8b8; font-size: 15px; line-height: 25px; text-align: center; margin: 16px 0 0">
@@ -382,7 +376,7 @@ export async function POST(request: Request) {
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #ffffff; font-size: 15px; line-height: 22px; font-weight: bold; margin-top: 5px">
-                      ${name.toUpperCase()}
+                      ${name}
                     </div>
                   </td>
                 </tr>
@@ -394,7 +388,7 @@ export async function POST(request: Request) {
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #B5121B; font-size: 16px; line-height: 22px; font-weight: 900; letter-spacing: .5px; margin-top: 5px">
-                      ${registrationNumber.toUpperCase()}
+                      ${registrationNumber}
                     </div>
                   </td>
                 </tr>
@@ -419,7 +413,9 @@ export async function POST(request: Request) {
                     <div esd-text="true" class="esd-text"
                       style="color: #ffffff; font-size: 15px; line-height: 22px; font-weight: bold; margin-top: 5px">
                       MISTER &amp; MISS — BATCH EDITION 2026
-                    </div>
+                      6:00 to 10:00 pm 
+                      QR can be scanned only once &amp; valid till 8:00pm
+                      </div>
                   </td>
                 </tr>
                 <tr>
@@ -540,11 +536,11 @@ export async function POST(request: Request) {
                     </table>
                     <div esd-text="true" class="esd-text"
                       style="color: #ffffff; font-size: 15px; line-height: 22px; font-weight: 900; margin-top: 20px">
-                      ${name.toUpperCase()}
+                      ${name}
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #B5121B; font-size: 12px; line-height: 18px; font-weight: bold; margin-top: 5px; letter-spacing: .5px">
-                      ${registrationNumber.toUpperCase()}
+                      ${registrationNumber}
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #777777; font-size: 10px; line-height: 17px; margin-top: 15px">
@@ -613,13 +609,16 @@ export async function POST(request: Request) {
               <div style="font-size:14px;line-height:20px;color:#d5d5d5;font-weight:bold;">
                 Regards,
               </div>
-
               <div style="font-size:13px;line-height:20px;color:#aaa;">
                 Hostel Administrative Council
               </div>
 
               <div style="font-size:13px;line-height:20px;color:#aaa;">
                 VIT Bhopal University
+              </div>
+
+              <div style="font-size:13px;line-height:20px;color:#aaa;">
+              
               </div>
 
               <div style="height:1px;line-height:1px;background:#292929;margin:22px 0;"></div>
