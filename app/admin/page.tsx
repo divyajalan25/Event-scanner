@@ -161,62 +161,10 @@ export default function AdminDashboard() {
         return;
       }
 
-      setStatusMessage(`Database saved! Dispatching emails for valid addresses...`);
-
-      const recordsToEmail = insertedRecords.filter((r) => r.email !== null);
-      const EMAIL_BATCH_SIZE = 5;
-      let newTicketsSent = 0;
-      const timestamp = getReadableTimestamp();
-
-      // ── Calculate SMTP account index ONCE before the loop ────────────────
-      // This avoids hitting the DB on every single email API call.
-      const { count: alreadySentCount } = await supabase
-        .from('attendees')
-        .select('*', { count: 'exact', head: true })
-        .eq('email_sent', true);
-      const LIMIT_PER_ACCOUNT = 1900;
-      const accountIndex = Math.floor((alreadySentCount ?? 0) / LIMIT_PER_ACCOUNT);
-      // ───────────────────────────────────────────────────────────────────
-
-      for (let i = 0; i < recordsToEmail.length; i += EMAIL_BATCH_SIZE) {
-        const batch = recordsToEmail.slice(i, i + EMAIL_BATCH_SIZE);
-
-        await Promise.all(
-          batch.map(async (record) => {
-            try {
-              const qrCodeDataUrl = await QRCode.toDataURL(record.hash_string);
-
-              const response = await fetch('/api/send-ticket', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  name: record.name,
-                  email: record.email,
-                  registrationNumber: record.registration,
-                  qrCodeDataUrl,
-                  accountIndex,          // ← passed from pre-calculated value
-                }),
-              });
-
-              const emailResult = await response.json();
-              if (emailResult.success) {
-                await supabase
-                  .from('attendees')
-                  .update({ email_sent: true, email_timestamp: timestamp })
-                  .eq('registration', record.registration);
-
-                newTicketsSent++;
-              }
-            } catch (emailErr) {
-              console.error(`Email dispatch error:`, emailErr);
-            }
-          })
-        );
-
-        setStatusMessage(`Progress: Emailed ${newTicketsSent} / ${recordsToEmail.length} passes...`);
-      }
-
-      setStatusMessage(`Done! Added ${insertedRecords.length} new records (${newTicketsSent} emails sent, ${insertedRecords.length - newTicketsSent} with null/failed emails). Skipped ${skippedCount} existing/duplicate.`);
+      const queuedCount = insertedRecords.filter((r) => r.email !== null).length;
+      setStatusMessage(
+        `Done! Added ${insertedRecords.length} new records. ${queuedCount} email(s) queued for automatic delivery. Skipped ${skippedCount} existing/duplicate.`
+      );
     } catch (err: any) {
       console.error(err);
       setStatusMessage(`An error occurred: ${err.message || 'Execution failed'}`);
@@ -509,13 +457,12 @@ export default function AdminDashboard() {
                 </label>
 
                 {statusMessage && (
-                  <div className={`p-3.5 rounded-xl text-xs font-medium whitespace-pre-line border ${
-                    statusMessage.startsWith('Done') || statusMessage.startsWith('Success')
+                  <div className={`p-3.5 rounded-xl text-xs font-medium whitespace-pre-line border ${statusMessage.startsWith('Done') || statusMessage.startsWith('Success')
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                       : statusMessage.startsWith('An error') || statusMessage.startsWith('Could not')
-                      ? 'bg-rose-50 border-rose-200 text-rose-700'
-                      : 'bg-blue-50 border-blue-200 text-blue-700'
-                  }`}>
+                        ? 'bg-rose-50 border-rose-200 text-rose-700'
+                        : 'bg-blue-50 border-blue-200 text-blue-700'
+                    }`}>
                     {loading && (
                       <span className="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin mr-2 align-middle" />
                     )}
@@ -588,13 +535,12 @@ export default function AdminDashboard() {
                 </button>
 
                 {manualStatus && (
-                  <div className={`p-3.5 rounded-xl text-xs font-medium whitespace-pre-line border ${
-                    manualStatus.startsWith('Success')
+                  <div className={`p-3.5 rounded-xl text-xs font-medium whitespace-pre-line border ${manualStatus.startsWith('Success')
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                       : manualStatus.startsWith('Error')
-                      ? 'bg-rose-50 border-rose-200 text-rose-700'
-                      : 'bg-blue-50 border-blue-200 text-blue-700'
-                  }`}>
+                        ? 'bg-rose-50 border-rose-200 text-rose-700'
+                        : 'bg-blue-50 border-blue-200 text-blue-700'
+                    }`}>
                     {manualStatus}
                   </div>
                 )}
@@ -622,11 +568,10 @@ export default function AdminDashboard() {
               </div>
 
               {retryFailedCount !== null && (
-                <span className={`inline-flex items-center gap-1.5 text-xs font-black px-3 py-1.5 rounded-full border ${
-                  retryFailedCount === 0
+                <span className={`inline-flex items-center gap-1.5 text-xs font-black px-3 py-1.5 rounded-full border ${retryFailedCount === 0
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                     : 'bg-rose-50 border-rose-200 text-rose-700'
-                }`}>
+                  }`}>
                   {retryFailedCount === 0 ? '✓ All Clear' : `${retryFailedCount} Pending`}
                 </span>
               )}
@@ -657,13 +602,12 @@ export default function AdminDashboard() {
               </button>
 
               {retryStatus && (
-                <div className={`p-3.5 rounded-xl text-xs font-medium whitespace-pre-line border ${
-                  retryStatus.startsWith('✅')
+                <div className={`p-3.5 rounded-xl text-xs font-medium whitespace-pre-line border ${retryStatus.startsWith('✅')
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                     : retryStatus.startsWith('⚠️') || retryStatus.startsWith('Error')
-                    ? 'bg-rose-50 border-rose-200 text-rose-700'
-                    : 'bg-blue-50 border-blue-200 text-blue-700'
-                }`}>
+                      ? 'bg-rose-50 border-rose-200 text-rose-700'
+                      : 'bg-blue-50 border-blue-200 text-blue-700'
+                  }`}>
                   {retryLoading && (
                     <span className="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin mr-2 align-middle" />
                   )}
