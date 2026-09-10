@@ -348,7 +348,7 @@ export async function POST(request: Request) {
                 style="text-align: center; color: #ffffff; font-size: 28px; line-height: 34px; font-weight: 900">
                 HELLO
                 <span style="color: #B5121B">
-                  ${name.toUppercase()}
+                  ${name.toUpperCase()}
                 </span>
               </div>
               <p style="color: #b8b8b8; font-size: 15px; line-height: 25px; text-align: center; margin: 16px 0 0">
@@ -376,7 +376,7 @@ export async function POST(request: Request) {
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #ffffff; font-size: 15px; line-height: 22px; font-weight: bold; margin-top: 5px">
-                      ${name.toUppercase()}
+                      ${name.toUpperCase()}
                     </div>
                   </td>
                 </tr>
@@ -388,7 +388,7 @@ export async function POST(request: Request) {
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #B5121B; font-size: 16px; line-height: 22px; font-weight: 900; letter-spacing: .5px; margin-top: 5px">
-                      ${registrationNumber.toUppercase()}
+                      ${registrationNumber.toUpperCase()}
                     </div>
                   </td>
                 </tr>
@@ -535,11 +535,11 @@ export async function POST(request: Request) {
                     </table>
                     <div esd-text="true" class="esd-text"
                       style="color: #ffffff; font-size: 15px; line-height: 22px; font-weight: 900; margin-top: 20px">
-                      ${name.toUppercase()}
+                      ${name.toUpperCase()}
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #B5121B; font-size: 12px; line-height: 18px; font-weight: bold; margin-top: 5px; letter-spacing: .5px">
-                      ${registrationNumber.toUppercase()}
+                      ${registrationNumber.toUpperCase()}
                     </div>
                     <div esd-text="true" class="esd-text"
                       style="color: #777777; font-size: 10px; line-height: 17px; margin-top: 15px">
