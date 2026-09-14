@@ -143,6 +143,7 @@ export async function POST(request: Request) {
     padding-right:8px !important;
   }
 
+  /* Points table stays a table — no cards, no horizontal scroll. */
   .sport-table-wrap{
     width:100% !important;
     max-width:100% !important;
@@ -159,6 +160,7 @@ export async function POST(request: Request) {
     border-collapse:collapse !important;
   }
 
+  /* 18 columns: Rank + House + 16 sports/total columns. */
   .sport-table-wrap .sport-table col{
     width:auto !important;
   }
@@ -208,6 +210,7 @@ export async function POST(request: Request) {
     white-space:nowrap !important;
   }
 
+  /* Keep player rows readable and inside the viewport. */
   .featured-player{
     width:100% !important;
     max-width:100% !important;
@@ -285,6 +288,7 @@ export async function POST(request: Request) {
     padding-right:5px !important;
   }
 
+  /* HOUSE RANKINGS: fit the complete 18-column table inside the phone viewport. */
   .rank-wrap{
     width:100% !important;
     max-width:100% !important;
@@ -310,6 +314,7 @@ export async function POST(request: Request) {
     padding-right:1px !important;
   }
 
+  /* 18 columns */
   .rank-table th:nth-child(1),
   .rank-table td:nth-child(1){width:4% !important;}
 
@@ -353,6 +358,7 @@ export async function POST(request: Request) {
     overflow-wrap:anywhere !important;
   }
 
+  /* Keep the table itself fully visible; the page never scrolls sideways. */
   .rank-table .num{
     font-size:5.4px !important;
     line-height:6.5px !important;
@@ -362,6 +368,7 @@ export async function POST(request: Request) {
 
 
 <style>
+/* Mobile optimization: preserve readable content instead of squeezing wide tables */
 @media only screen and (max-width:600px){
   html,body{width:100%!important;margin:0!important;padding:0!important;overflow-x:hidden!important;}
   .container{width:100%!important;max-width:100%!important;}
@@ -460,165 +467,453 @@ export async function POST(request: Request) {
                 <td class="pad" style="padding: 10px 26px 22px 26px">
                   <div class="rank-wrap" style="border: 1px solid #14556a; border-radius: 17px">
                     <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation" class="rank-table">
-                      <tr>
-                        <th>Rank</th>
-                        <th class="house-head">House</th>
-                        <th>ESPORTS</th>
-                        <th>BD BOYS DOUBLE</th>
-                        <th>BD GIRLS</th>
-                        <th>BD GIRLS SINGLE</th>
-                        <th>BB BOYS</th>
-                        <th>BB GIRLS</th>
-                        <th>GC BOYS</th>
-                        <th>GC GIRLS</th>
-                        <th>CHESS B</th>
-                        <th>CHESS G</th>
-                        <th>CARROM</th>
-                        <th>TT GIRLS</th>
-                        <th>BD BOYS SINGLE</th>
-                        <th>CUBE B</th>
-                        <th>CUBE G</th>
-                        <th>TOTAL POINTS</th>
+<tr>
+                        <th>
+                          Rank
+                        </th>
+                        <th class="house-head">
+                          House
+                        </th>
+                        <th>
+                          ESPORTS
+                        </th>
+                        <th>
+                          BD BOYS DOUBLE
+                        </th>
+                        <th>
+                          BD GIRLS
+                        </th>
+                        <th>
+                          BD GIRLS SINGLE
+                        </th>
+                        <th>
+                          BB BOYS
+                        </th>
+                        <th>
+                          BB GIRLS
+                        </th>
+                        <th>
+                          GC BOYS
+                        </th>
+                        <th>
+                          GC GIRLS
+                        </th>
+                        <th>
+                          CHESS B
+                        </th>
+                        <th>
+                          CHESS G
+                        </th>
+                        <th>
+                          CARROM
+                        </th>
+                        <th>
+                          TT GIRLS
+                        </th>
+                        <th>
+                          BD BOYS SINGLE
+                        </th>
+                        <th>
+                          CUBE B
+                        </th>
+                        <th>
+                          CUBE G
+                        </th>
+                        <th>
+                          TOTAL POINTS
+                        </th>
                       </tr>
-                      <tr>
-                        <td class="rank">#1</td>
-                        <td class="house">Orsang Leopards</td>
-                        <td class="num">9</td>
-                        <td class="num">4</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">4</td>
-                        <td class="num">6</td>
-                        <td class="num">3</td>
-                        <td class="num">2</td>
-                        <td class="num">0</td>
-                        <td class="num">4</td>
-                        <td class="num">6</td>
-                        <td class="num">1</td>
-                        <td class="num">3</td>
-                        <td class="num">42</td>
+<tr>
+                        <td class="rank">
+                          #1
+                        </td>
+                        <td class="house">
+                          Orsang Leopards
+                        </td>
+                        <td class="num">
+                          9
+                        </td>
+                        <td class="num">
+                          4
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          4
+                        </td>
+                        <td class="num">
+                          6
+                        </td>
+                        <td class="num">
+                          3
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          4
+                        </td>
+                        <td class="num">
+                          6
+                        </td>
+                        <td class="num">
+                          1
+                        </td>
+                        <td class="num">
+                          3
+                        </td>
+                        <td class="num">
+                          42
+                        </td>
                       </tr>
-                      <tr>
-                        <td class="rank">#1</td>
-                        <td class="house">Arkavati Lions</td>
-                        <td class="num">11</td>
-                        <td class="num">2</td>
-                        <td class="num">2</td>
-                        <td class="num">2</td>
-                        <td class="num">0</td>
-                        <td class="num">8</td>
-                        <td class="num">7</td>
-                        <td class="num">—</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">—</td>
-                        <td class="num">6</td>
-                        <td class="num">3</td>
-                        <td class="num">1</td>
-                        <td class="num">42</td>
+<tr>
+                        <td class="rank">
+                          #1
+                        </td>
+                        <td class="house">
+                          Arkavati Lions
+                        </td>
+                        <td class="num">
+                          11
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          8
+                        </td>
+                        <td class="num">
+                          7
+                        </td>
+                        <td class="num">
+                          —
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          —
+                        </td>
+                        <td class="num">
+                          6
+                        </td>
+                        <td class="num">
+                          3
+                        </td>
+                        <td class="num">
+                          1
+                        </td>
+                        <td class="num">
+                          42
+                        </td>
                       </tr>
-                      <tr>
-                        <td class="rank">#3</td>
-                        <td class="house">Kabini Lynx</td>
-                        <td class="num">12</td>
-                        <td class="num">6</td>
-                        <td class="num">2</td>
-                        <td class="num">2</td>
-                        <td class="num">6</td>
-                        <td class="num">2</td>
-                        <td class="num">4</td>
-                        <td class="num">—</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">—</td>
-                        <td class="num">2</td>
-                        <td class="num">2</td>
-                        <td class="num">0</td>
-                        <td class="num">38</td>
+<tr>
+                        <td class="rank">
+                          #3
+                        </td>
+                        <td class="house">
+                          Kabini Lynx
+                        </td>
+                        <td class="num">
+                          12
+                        </td>
+                        <td class="num">
+                          6
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          6
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          4
+                        </td>
+                        <td class="num">
+                          —
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          —
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          38
+                        </td>
                       </tr>
-                      <tr>
-                        <td class="rank">#4</td>
-                        <td class="house">Shimsha Panthers</td>
-                        <td class="num">9</td>
-                        <td class="num">4</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">2</td>
-                        <td class="num">8</td>
-                        <td class="num">3</td>
-                        <td class="num">2</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">6</td>
-                        <td class="num">3</td>
-                        <td class="num">0</td>
-                        <td class="num">37</td>
+<tr>
+                        <td class="rank">
+                          #4
+                        </td>
+                        <td class="house">
+                          Shimsha Panthers
+                        </td>
+                        <td class="num">
+                          9
+                        </td>
+                        <td class="num">
+                          4
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          8
+                        </td>
+                        <td class="num">
+                          3
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          6
+                        </td>
+                        <td class="num">
+                          3
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          37
+                        </td>
                       </tr>
-                      <tr>
-                        <td class="rank">#5</td>
-                        <td class="house">Tons Tigers</td>
-                        <td class="num">12</td>
-                        <td class="num">0</td>
-                        <td class="num">4</td>
-                        <td class="num">2</td>
-                        <td class="num">6</td>
-                        <td class="num">—</td>
-                        <td class="num">4</td>
-                        <td class="num">2</td>
-                        <td class="num">0</td>
-                        <td class="num">1</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">5</td>
-                        <td class="num">0</td>
-                        <td class="num">36</td>
+<tr>
+                        <td class="rank">
+                          #5
+                        </td>
+                        <td class="house">
+                          Tons Tigers
+                        </td>
+                        <td class="num">
+                          12
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          4
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          6
+                        </td>
+                        <td class="num">
+                          —
+                        </td>
+                        <td class="num">
+                          4
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          1
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          5
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          36
+                        </td>
                       </tr>
-                      <tr>
-                        <td class="rank">#6</td>
-                        <td class="house">Harangi Jaguars</td>
-                        <td class="num">10</td>
-                        <td class="num">6</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">2</td>
-                        <td class="num">4</td>
-                        <td class="num">4</td>
-                        <td class="num">2</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">2</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">2</td>
-                        <td class="num">32</td>
+<tr>
+                        <td class="rank">
+                          #6
+                        </td>
+                        <td class="house">
+                          Harangi Jaguars
+                        </td>
+                        <td class="num">
+                          10
+                        </td>
+                        <td class="num">
+                          6
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          4
+                        </td>
+                        <td class="num">
+                          4
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          32
+                        </td>
                       </tr>
-                      <tr>
-                        <td class="rank">#7</td>
-                        <td class="house">Ken Cheetahs</td>
-                        <td class="num">11</td>
-                        <td class="num">0</td>
-                        <td class="num">2</td>
-                        <td class="num">2</td>
-                        <td class="num">0</td>
-                        <td class="num">—</td>
-                        <td class="num">8</td>
-                        <td class="num">—</td>
-                        <td class="num">0</td>
-                        <td class="num">0</td>
-                        <td class="num">3</td>
-                        <td class="num">—</td>
-                        <td class="num">2</td>
-                        <td class="num">3</td>
-                        <td class="num">0</td>
-                        <td class="num">31</td>
+<tr>
+                        <td class="rank">
+                          #7
+                        </td>
+                        <td class="house">
+                          Ken Cheetahs
+                        </td>
+                        <td class="num">
+                          11
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          —
+                        </td>
+                        <td class="num">
+                          8
+                        </td>
+                        <td class="num">
+                          —
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          3
+                        </td>
+                        <td class="num">
+                          —
+                        </td>
+                        <td class="num">
+                          2
+                        </td>
+                        <td class="num">
+                          3
+                        </td>
+                        <td class="num">
+                          0
+                        </td>
+                        <td class="num">
+                          31
+                        </td>
                       </tr>
                     </table>
                   </div>
@@ -659,6 +954,188 @@ export async function POST(request: Request) {
                         </table>
                       </td>
                     </tr>
+
+                    <tr>
+                      <td style="padding: 0 0 12px 0">
+                        <table cellpadding="0" cellspacing="0" role="presentation" width="100%" border="0" style="border-collapse: separate!important; background: #102437; border-radius: 16px">
+                          <tr>
+                            <td valign="middle" width="64" style="padding: 14px 0 14px 14px">
+                              <div class="avatar c2" style="height: 62px; border-radius: 50%; overflow: hidden; text-align: center; background: #17384a; width: 62px">
+                                <span style="font-weight: 800; line-height: 62px; color: #ffffff; display: block; font-family: Arial,Helvetica,sans-serif; font-size: 22px">VA</span>
+                              </div>
+                            </td>
+                            <td valign="middle" style="padding: 14px 10px 14px 12px">
+                              <div style="font-weight: 800; color: #ffffff; font-family: Arial,Helvetica,sans-serif; font-size: 16px; line-height: 22px">
+                                <p>Vikas<br>Ayush Majila</p>
+                              </div>
+                              <div style="font-size: 12px; line-height: 18px; color: #b6c7d8; font-family: Arial,Helvetica,sans-serif">
+                                <p>Badminton Doubles Boys · 26BCE11149<br>26BCE10117</p>
+                              </div>
+                            </td>
+                            <td valign="middle" width="118" align="right" style="padding: 14px 14px 14px 4px">
+                              <span class="house-badge c2" style="color: #ffffff; display: inline-block; padding: 7px 12px; border-radius: 999px; font-family: Arial,Helvetica,sans-serif; font-size: 11px; line-height: 14px; font-weight: 800">Arkavati Lions</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td style="padding: 0 0 12px 0">
+                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%" style="border-collapse: separate!important; background: #102437; border-radius: 16px">
+                          <tr>
+                            <td valign="middle" width="64" style="padding: 14px 0 14px 14px">
+                              <div class="avatar c3" style="height: 62px; border-radius: 50%; overflow: hidden; text-align: center; background: #17384a; width: 62px">
+                                <span style="line-height: 62px; color: #ffffff; display: block; font-family: Arial,Helvetica,sans-serif; font-size: 22px; font-weight: 800">S</span>
+                              </div>
+                            </td>
+                            <td valign="middle" style="padding: 14px 10px 14px 12px">
+                              <div style="line-height: 22px; font-weight: 800; color: #ffffff; font-family: Arial,Helvetica,sans-serif; font-size: 16px">
+                                <p>Surya</p>
+                              </div>
+                              <div style="color: #b6c7d8; font-family: Arial,Helvetica,sans-serif; font-size: 12px; line-height: 18px">
+                                <p>Girls Mini Soccer · 26BAI10663</p>
+                              </div>
+                            </td>
+                            <td valign="middle" width="118" align="right" style="padding: 14px 14px 14px 4px">
+                              <span class="house-badge c3" style="color: #ffffff; display: inline-block; padding: 7px 12px; border-radius: 999px; font-family: Arial,Helvetica,sans-serif; font-size: 11px; line-height: 14px; font-weight: 800">Harangi Jaguars</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td style="padding: 0 0 12px 0">
+                        <table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%" style="border-radius: 16px; border-collapse: separate!important; background: #102437">
+                          <tr>
+                            <td width="64" valign="middle" style="padding: 14px 0 14px 14px">
+                              <div class="avatar c4" style="border-radius: 50%; overflow: hidden; text-align: center; background: #17384a; width: 62px; height: 62px">
+                                <span style="line-height: 62px; color: #ffffff; display: block; font-family: Arial,Helvetica,sans-serif; font-size: 22px; font-weight: 800">PT</span>
+                              </div>
+                            </td>
+                            <td valign="middle" style="padding: 14px 10px 14px 12px">
+                              <div style="font-family: Arial,Helvetica,sans-serif; font-size: 16px; line-height: 22px; font-weight: 800; color: #ffffff">
+                                <p>Prashant Taparia</p>
+                              </div>
+                              <div style="font-family: Arial,Helvetica,sans-serif; font-size: 12px; line-height: 18px; color: #b6c7d8">
+                                <p>Free Fire · 25BCE11043</p>
+                              </div>
+                            </td>
+                            <td width="118" align="right" style="padding: 14px 14px 14px 4px">
+                              <span class="house-badge c4" style="color: #ffffff; display: inline-block; padding: 7px 12px; border-radius: 999px; font-family: Arial,Helvetica,sans-serif; font-size: 11px; line-height: 14px; font-weight: 800">Kabini Lynx</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td style="padding: 0 0 12px 0">
+                        <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background: #102437; border-radius: 16px; border-collapse: separate!important">
+                          <tr>
+                            <td width="64" valign="middle" style="padding: 14px 0 14px 14px">
+                              <div class="avatar c5" style="height: 62px; border-radius: 50%; overflow: hidden; text-align: center; background: #17384a; width: 62px">
+                                <span style="color: #ffffff; display: block; font-family: Arial,Helvetica,sans-serif; font-size: 22px; font-weight: 800; line-height: 62px">S</span>
+                              </div>
+                            </td>
+                            <td valign="middle" style="padding: 14px 10px 14px 12px">
+                              <div style="font-family: Arial,Helvetica,sans-serif; font-size: 16px; line-height: 22px; font-weight: 800; color: #ffffff">
+                                <p>Srishti</p>
+                              </div>
+                              <div style="font-size: 12px; line-height: 18px; color: #b6c7d8; font-family: Arial,Helvetica,sans-serif">
+                                <p>Basketball Girls · 25BAI10321</p>
+                              </div>
+                            </td>
+                            <td align="right" width="118" style="padding: 14px 14px 14px 4px">
+                              <span class="house-badge c5" style="font-weight: 800; color: #ffffff; display: inline-block; padding: 7px 12px; border-radius: 999px; font-family: Arial,Helvetica,sans-serif; font-size: 11px; line-height: 14px">Shimsha Panthers</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td style="padding: 0 0 12px 0">
+                        <table cellpadding="0" cellspacing="0" role="presentation" width="100%" border="0" style="background: #102437; border-radius: 16px; border-collapse: separate!important">
+                          <tr>
+                            <td width="64" valign="middle" style="padding: 14px 0 14px 14px">
+                              <div class="avatar c6" style="text-align: center; background: #17384a; width: 62px; height: 62px; border-radius: 50%; overflow: hidden">
+                                <span style="color: #ffffff; display: block; font-family: Arial,Helvetica,sans-serif; font-size: 22px; font-weight: 800; line-height: 62px">TS</span>
+                              </div>
+                            </td>
+                            <td valign="middle" style="padding: 14px 10px 14px 12px">
+                              <div style="font-family: Arial,Helvetica,sans-serif; font-size: 16px; line-height: 22px; font-weight: 800; color: #ffffff">
+                                <p>Tulsi Sharma</p>
+                              </div>
+                              <div style="font-size: 12px; line-height: 18px; color: #b6c7d8; font-family: Arial,Helvetica,sans-serif">
+                                <p>Badminton Girls Single · 25BCY10120</p>
+                              </div>
+                            </td>
+                            <td align="right" width="118" style="padding: 14px 14px 14px 4px">
+                              <span class="house-badge c6" style="font-weight: 800; color: #ffffff; display: inline-block; padding: 7px 12px; border-radius: 999px; font-family: Arial,Helvetica,sans-serif; font-size: 11px; line-height: 14px">Tons Tigers</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td style="padding: 0 0 12px 0">
+                        <table cellspacing="0" role="presentation" width="100%" border="0" cellpadding="0" style="border-radius: 16px; border-collapse: separate!important; background: #102437">
+                          <tr>
+                            <td width="64" valign="middle" style="padding: 14px 0 14px 14px">
+                              <div class="avatar c7" style="overflow: hidden; text-align: center; background: #17384a; width: 62px; height: 62px; border-radius: 50%">
+                                <span style="font-weight: 800; line-height: 62px; color: #ffffff; display: block; font-family: Arial,Helvetica,sans-serif; font-size: 22px">PB</span>
+                              </div>
+                            </td>
+                            <td valign="middle" style="padding: 14px 10px 14px 12px">
+                              <div style="color: #ffffff; font-family: Arial,Helvetica,sans-serif; font-size: 16px; line-height: 22px; font-weight: 800">
+                                <p>Padmakshyee Behera</p>
+                              </div>
+                              <div style="font-family: Arial,Helvetica,sans-serif; font-size: 12px; line-height: 18px; color: #b6c7d8">
+                                <p>Badminton Girls Single · 24BCE10125</p>
+                              </div>
+                            </td>
+                            <td width="118" align="right" style="padding: 14px 14px 14px 4px">
+                              <span class="house-badge c7" style="display: inline-block; padding: 7px 12px; border-radius: 999px; font-family: Arial,Helvetica,sans-serif; font-size: 11px; line-height: 14px; font-weight: 800; color: #ffffff">Kabini Lynx</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td style="padding: 0 0 12px 0">
+                        <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background: #102437; border-radius: 16px; border-collapse: separate!important">
+                          <tr>
+                            <td width="64" valign="middle" style="padding: 14px 0 14px 14px">
+                              <div class="avatar c8" style="text-align: center; background: #17384a; width: 62px; height: 62px; border-radius: 50%; overflow: hidden">
+                                <span style="font-weight: 800; line-height: 62px; color: #ffffff; display: block; font-family: Arial,Helvetica,sans-serif; font-size: 22px">IO</span>
+                              </div>
+                            </td>
+                            <td valign="middle" style="padding: 14px 10px 14px 12px">
+                              <div style="line-height: 22px; font-weight: 800; color: #ffffff; font-family: Arial,Helvetica,sans-serif; font-size: 16px">
+                                <p>Isha Ojha</p>
+                              </div>
+                              <div style="font-family: Arial,Helvetica,sans-serif; font-size: 12px; line-height: 18px; color: #b6c7d8">
+                                <p>Girls Gully Cricket · 25BCE11037</p>
+                              </div>
+                            </td>
+                            <td valign="middle" width="118" align="right" style="padding: 14px 14px 14px 4px">
+                              <span class="house-badge c8" style="color: #ffffff; display: inline-block; padding: 7px 12px; border-radius: 999px; font-family: Arial,Helvetica,sans-serif; font-size: 11px; line-height: 14px; font-weight: 800">Orsang Leopards</span>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <!-- CTA -->
+              <tr>
+                <td class="pad" style="padding: 4px 26px 10px 26px">
+                  <table cellpadding="0" cellspacing="0" role="presentation" width="100%" border="0" class="calendar-card" style="background: #102437; border: 1px solid #17384a; border-radius: 18px; border-collapse: separate!important">
                   </table>
                 </td>
               </tr>
@@ -680,19 +1157,123 @@ export async function POST(request: Request) {
                   <table cellspacing="0" role="presentation" width="100%" border="0" cellpadding="0" style="margin-top: 16px; border-collapse: separate!important">
                     <tr>
                       <td style="padding: 0 0 10px 0">
-                        <a rel="noopener" target="_blank" aria-label="Fixtures &amp; Results" href="https://www.hplvitbhopal.site/fixtures-and-results" style="line-height: 18px; font-family: Arial,Helvetica,sans-serif; background: #091721; padding: 12px 14px; border: 1px solid #17384a; font-weight: 800; font-size: 12px; color: #52e7ff!important; border-radius: 12px; display: block">
+                        <a rel="noopener" target="_blank" aria-label="Fixtures &amp; Results hplvitbhopal.site/fixtures-and-results" href="https://www.hplvitbhopal.site/fixtures-and-results" style="line-height: 18px; font-family: Arial,Helvetica,sans-serif; background: #091721; padding: 12px 14px; border: 1px solid #17384a; font-weight: 800; font-size: 12px; color: #52e7ff!important; border-radius: 12px; display: block">
                           Fixtures &amp; Results
                         </a>
                       </td>
                     </tr>
                     <tr>
                       <td style="padding: 0 0 10px 0">
-                        <a target="_blank" aria-label="HPL Website" href="https://hplvitbhopal.site/" rel="noopener" style="line-height: 18px; border: 1px solid #17384a; font-size: 12px; display: block; font-weight: 800; color: #52e7ff!important; padding: 12px 14px; border-radius: 12px; font-family: Arial,Helvetica,sans-serif; background: #091721">
+                        <a target="_blank" aria-label="HPL Instagram instagram.com/hpl.vitbhopal" href="https://instagram.com/hpl.vitbhopal" rel="noopener" style="border-radius: 12px; font-size: 12px; padding: 12px 14px; font-family: Arial,Helvetica,sans-serif; font-weight: 800; display: block; background: #091721; line-height: 18px; border: 1px solid #17384a; color: #52e7ff!important">
+                          HPL Instagram
+                        </a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 0 0 10px 0">
+                        <a aria-label="HPL Website hplvitbhopal.site" href="https://hplvitbhopal.site/" rel="noopener" target="_blank" style="line-height: 18px; border: 1px solid #17384a; font-size: 12px; display: block; font-weight: 800; color: #52e7ff!important; padding: 12px 14px; border-radius: 12px; font-family: Arial,Helvetica,sans-serif; background: #091721">
                           HPL Website
                         </a>
                       </td>
                     </tr>
+                    <tr>
+                      <td style="padding: 0 0 10px 0">
+                        <a href="https://instagram.com/hostel.vitb" rel="noopener" target="_blank" aria-label="Hostel Instagram instagram.com/hostel.vitb" style="border-radius: 12px; background: #091721; padding: 12px 14px; font-size: 12px; font-weight: 800; border: 1px solid #17384a; color: #52e7ff!important; font-family: Arial,Helvetica,sans-serif; line-height: 18px; display: block">
+                          Hostel Instagram
+                        </a>
+                      </td>
+                    </tr>
                   </table>
+                  <table cellpadding="0" cellspacing="0" role="presentation" width="100%" border="0" style="margin-top: 2px">
+                    <tr>
+                      <td style="padding-top: 4px">
+                        <div esd-text="true" class="esd-text" style="line-height: 16px; color: #7f9aaa; font-family: Arial,Helvetica,sans-serif; font-size: 10px">
+                          ​
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="background: #06121c; padding: 10px 26px 24px 26px">
+            <table border="0" cellpadding="0" cellspacing="0" role="presentation" width="100%" style="background: #102437; border: 1px solid #17384a; border-radius: 18px; border-collapse: separate!important">
+              <tr>
+                <td style="padding: 24px 22px">
+                  <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                      <td valign="middle" width="72" style="padding-right: 14px">
+                        <table cellpadding="0" cellspacing="0" role="presentation" border="0">
+                          <tr>
+                            <td valign="middle" width="62" align="center" height="62" style="border: 1px solid #1e6883; border-radius: 50%; background: #091721; width: 62px; height: 62px">
+                              <div esd-text="true" class="esd-text" style="font-size: 16px; line-height: 62px; font-weight: 900; color: #52e7ff; text-align: center; font-family: Arial,Helvetica,sans-serif">
+                                <img width="62" alt="Hostel Premier League" height="62" src="https://fystfvy.stripocdn.email/content/guids/CABINET_e4454b085844581d80065686ecd9d8825cd63fafd55641daf70e68f3b50a2f02/images/hpl.png" style="border: 0; border-radius: 50%; object-fit: cover; display: block; width: 62px; height: 62px">
+                              </div>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="middle">
+                        <div esd-text="true" class="esd-text" style="font-size: 17px; line-height: 23px; font-weight: 900; color: #ffffff; font-family: Arial,Helvetica,sans-serif">
+                          HOSTEL PREMIER LEAGUE | HPL
+                        </div>
+                        <div esd-text="true" class="esd-text" style="font-family: Arial,Helvetica,sans-serif; font-size: 12px; line-height: 19px; color: #52e7ff; margin-top: 3px">
+                          Build For Champions
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                  <div style="background: #17384a; margin: 20px 0; height: 1px"></div>
+                  <table cellspacing="0" role="presentation" width="100%" border="0" cellpadding="0">
+                    <tr>
+                      <td valign="top" style="padding-bottom: 10px">
+                        <div esd-text="true" class="esd-text" style="font-family: Arial,Helvetica,sans-serif; font-size: 10px; line-height: 16px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #ffffff">
+                          Hostel Administrative Council
+                        </div>
+                        <div esd-text="true" class="esd-text" style="font-family: Arial,Helvetica,sans-serif; font-size: 11px; line-height: 18px; color: #8198a8; margin-top: 3px">
+                          VIT Bhopal University
+                        </div>
+                      </td>
+                      <td align="right" valign="top" style="padding-bottom: 10px">
+                        <div esd-text="true" class="esd-text" style="text-transform: uppercase; color: #ffffff; font-family: Arial,Helvetica,sans-serif; font-size: 10px; line-height: 16px; font-weight: 800; letter-spacing: 1px">
+                          Sports Today
+                        </div>
+                        <div esd-text="true" class="esd-text" style="color: #52e7ff; margin-top: 3px; font-family: Arial,Helvetica,sans-serif; font-size: 11px; line-height: 18px">
+                          Stronger Tomorrow.
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                  <table width="100%" border="0" cellpadding="0" cellspacing="0" role="presentation">
+                    <tr>
+                      <td align="center" esd-text="true" class="esd-text" style="padding-top: 4px">
+                        <a target="_blank" href="https://hplvitbhopal.site/" rel="noopener" style="font-weight: 800; color: #52e7ff!important; font-family: Arial,Helvetica,sans-serif; font-size: 10px; line-height: 18px">
+                          HPL WEBSITE
+                        </a>
+                        <span style="color: #405667">
+                          &nbsp;&nbsp;•&nbsp;&nbsp;
+                        </span>
+                        <a target="_blank" href="https://instagram.com/hpl.vitbhopal" rel="noopener" style="color: #52e7ff!important; font-family: Arial,Helvetica,sans-serif; font-size: 10px; line-height: 18px; font-weight: 800">
+                          HPL INSTAGRAM
+                        </a>
+                        <span style="color: #405667">
+                          &nbsp;&nbsp;•&nbsp;&nbsp;
+                        </span>
+                        <a href="https://instagram.com/hostel.vitb" rel="noopener" target="_blank" style="line-height: 18px; font-weight: 800; color: #52e7ff!important; font-family: Arial,Helvetica,sans-serif; font-size: 10px">
+                          HOSTEL INSTAGRAM
+                        </a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top: 12px">
+              <tr>
+                <td align="center" style="padding: 4px 8px">
                 </td>
               </tr>
             </table>
