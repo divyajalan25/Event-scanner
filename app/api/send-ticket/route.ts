@@ -42,7 +42,7 @@ const TICKET_HTML = `<!DOCTYPE html>
 <meta name="x-apple-disable-message-reformatting">
 <meta name="color-scheme" content="dark only">
 <meta name="supported-color-schemes" content="dark">
-<title>Your Ticket — Movie Night</title>
+<title>Your Ticket — ODI Screening</title>
 <style type="text/css">
   html,body{margin:0!important;padding:0!important;width:100%!important;background:#0a0a0a!important}
   table{border-collapse:collapse!important;border-spacing:0!important;mso-table-lspace:0pt;mso-table-rspace:0pt}
@@ -65,7 +65,7 @@ const TICKET_HTML = `<!DOCTYPE html>
 
 <!-- Preheader -->
 <div style="display:none!important;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
-  Your entry ticket for Movie Night — 29 September 2026, 7:45 PM · AB-02 Auditoriums. Show the QR code at the entrance.
+  Your entry ticket for the ODI Screening — India vs West Indies, 30 September 2026, 8:00 PM · AB-02. Show the QR code at the entrance.
 </div>
 
 <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background:#0a0a0a;">
@@ -80,7 +80,7 @@ const TICKET_HTML = `<!DOCTYPE html>
     <!-- Heading -->
     <tr>
       <td align="center" class="pad" style="padding:34px 32px 8px;background:#121212;">
-        <div style="font-size:11px;line-height:16px;font-weight:700;letter-spacing:3px;color:#c43a44;text-transform:uppercase;">Hostel Movie Night</div>
+        <div style="font-size:11px;line-height:16px;font-weight:700;letter-spacing:3px;color:#c43a44;text-transform:uppercase;">Hostel ODI Screening</div>
         <div class="title" style="font-size:36px;line-height:40px;font-weight:800;color:#f5f2ef;margin-top:10px;">Your Ticket</div>
         <div style="font-size:15px;line-height:22px;color:#a9a29d;margin-top:8px;">Registration confirmed. See you at the screening.</div>
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" style="margin-top:18px;">
@@ -107,8 +107,8 @@ const TICKET_HTML = `<!DOCTYPE html>
           <tr>
             <td align="center" style="padding:18px 20px 14px;">
               <div style="font-size:10px;line-height:14px;font-weight:700;letter-spacing:2px;color:#8f8882;text-transform:uppercase;">Admit One</div>
-              <div style="font-size:20px;line-height:26px;font-weight:800;color:#f5f2ef;margin-top:4px;">Movie Night</div>
-              <div style="font-size:13px;line-height:19px;color:#a9a29d;margin-top:2px;">Hindi Horror-Comedy</div>
+              <div style="font-size:20px;line-height:26px;font-weight:800;color:#f5f2ef;margin-top:4px;">ODI Screening</div>
+              <div style="font-size:13px;line-height:19px;color:#a9a29d;margin-top:2px;">India vs West Indies</div>
             </td>
           </tr>
 
@@ -157,22 +157,23 @@ const TICKET_HTML = `<!DOCTYPE html>
                 <tr>
                   <td class="stack" width="50%" valign="top" style="padding:16px 20px;border-top:1px solid #2a2a2a;">
                     <div style="font-size:10px;line-height:14px;font-weight:700;letter-spacing:1.5px;color:#8f8882;text-transform:uppercase;">Date</div>
-                    <div style="font-size:15px;line-height:21px;font-weight:700;color:#f5f2ef;margin-top:3px;">29 September 2026</div>
-                    <div style="font-size:13px;line-height:19px;color:#a9a29d;">Tuesday</div>
+                    <div style="font-size:15px;line-height:21px;font-weight:700;color:#f5f2ef;margin-top:3px;">30 September 2026</div>
+                    <div style="font-size:13px;line-height:19px;color:#a9a29d;">Wednesday</div>
                   </td>
                   <td class="stack cell-border" width="50%" valign="top" style="padding:16px 20px;border-top:1px solid #2a2a2a;border-left:1px solid #2a2a2a;">
                     <div style="font-size:10px;line-height:14px;font-weight:700;letter-spacing:1.5px;color:#8f8882;text-transform:uppercase;">Time</div>
-                    <div style="font-size:15px;line-height:21px;font-weight:700;color:#f5f2ef;margin-top:3px;">7:45 PM – 10:15 PM</div>
+                    <div style="font-size:15px;line-height:21px;font-weight:700;color:#f5f2ef;margin-top:3px;">8:00 PM</div>
                   </td>
                 </tr>
                 <tr>
                   <td class="stack" width="50%" valign="top" style="padding:16px 20px;border-top:1px solid #2a2a2a;">
                     <div style="font-size:10px;line-height:14px;font-weight:700;letter-spacing:1.5px;color:#8f8882;text-transform:uppercase;">Venue</div>
-                    <div style="font-size:15px;line-height:21px;font-weight:700;color:#f5f2ef;margin-top:3px;">AB-02 Auditoriums</div>
+                    <div style="font-size:15px;line-height:21px;font-weight:700;color:#f5f2ef;margin-top:3px;">AB-02</div>
                   </td>
                   <td class="stack cell-border" width="50%" valign="top" style="padding:16px 20px;border-top:1px solid #2a2a2a;border-left:1px solid #2a2a2a;">
-                    <div style="font-size:10px;line-height:14px;font-weight:700;letter-spacing:1.5px;color:#8f8882;text-transform:uppercase;">Entry</div>
-                    <div style="font-size:15px;line-height:21px;font-weight:700;color:#f5f2ef;margin-top:3px;">Free</div>
+                    <div style="font-size:10px;line-height:14px;font-weight:700;letter-spacing:1.5px;color:#8f8882;text-transform:uppercase;">Match</div>
+                    <div style="font-size:15px;line-height:21px;font-weight:700;color:#f5f2ef;margin-top:3px;">India vs West Indies</div>
+                    <div style="font-size:13px;line-height:19px;color:#a9a29d;">ODI · Guwahati</div>
                   </td>
                 </tr>
               </table>
@@ -255,6 +256,7 @@ const TICKET_HTML = `<!DOCTYPE html>
 </table>
 </body>
 </html>
+
 `;
 
 export async function POST(request: Request) {
