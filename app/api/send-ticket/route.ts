@@ -300,7 +300,7 @@ export async function POST(request: Request) {
     await transporter.sendMail({
       from: '"Hostel Events Committee" <' + activeAccount.user + '>',
       to: email,
-      subject: 'Your Movie Night Ticket',
+      subject: 'Your ODI Screening Ticket',
       html,
       attachments: [
         {
