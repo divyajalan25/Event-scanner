@@ -5,17 +5,26 @@ import { Html5Qrcode, CameraDevice } from 'html5-qrcode';
 import { supabase } from '../supabase';
 import Link from 'next/link';
 
+type Attendee = {
+  registration: string;
+  name: string | null;
+  email: string | null;
+  hash_string: string;
+  is_scanned: boolean;
+  scan_timestamp: string | null;
+};
+
 export default function ScannerPage() {
   const [scanResult, setScanResult] = useState<{
     status: 'success' | 'error' | 'already_scanned' | null;
     message: string;
-    student?: any;
+    student?: Attendee;
     timestamp?: string;
   }>({ status: null, message: '' });
 
   const [stats, setStats] = useState({ total: 0, checkedIn: 0 });
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<Attendee[]>([]);
   const [searching, setSearching] = useState(false);
 
   const [cameras, setCameras] = useState<CameraDevice[]>([]);
@@ -25,6 +34,7 @@ export default function ScannerPage() {
 
   const html5QrcodeRef = useRef<Html5Qrcode | null>(null);
   const isScanningRef = useRef(false);
+  const processingRef = useRef(false); // true while one scan is being handled (blocks double-scans)
 
   const getReadableTimestamp = () => {
     return new Date().toLocaleString('en-IN', {
@@ -50,7 +60,7 @@ export default function ScannerPage() {
   }, []);
 
   useEffect(() => {
-    fetchStats();
+    const statsTimer = setTimeout(fetchStats, 0);
     Html5Qrcode.getCameras()
       .then((devices) => {
         if (devices && devices.length > 0) {
@@ -67,6 +77,7 @@ export default function ScannerPage() {
         setCameraError('Could not access cameras. Please allow camera permissions.');
       });
     return () => {
+      clearTimeout(statsTimer);
       if (html5QrcodeRef.current && isScanningRef.current) {
         html5QrcodeRef.current.stop().catch(() => {});
       }
@@ -74,42 +85,57 @@ export default function ScannerPage() {
   }, [fetchStats]);
 
   const onScanSuccess = useCallback(async (decodedText: string) => {
-    if (html5QrcodeRef.current && isScanningRef.current) {
-      await html5QrcodeRef.current.pause(true);
-    }
-    const cleanTimestamp = getReadableTimestamp();
-    const { data: updated, error } = await supabase
-      .from('attendees')
-      .update({ is_scanned: true, scan_timestamp: cleanTimestamp })
-      .eq('hash_string', decodedText)
-      .eq('is_scanned', false)
-      .select();
+    // The camera can report the same QR many times per second. Handle only one at a time,
+    // otherwise the 2nd read finds the pass "already scanned" and hides the real result.
+    if (processingRef.current) return;
+    processingRef.current = true;
 
-    if (error) {
-      setScanResult({ status: 'error', message: '❌ DB error.' });
-    } else if (updated && updated.length > 0) {
-      const attendee = updated[0];
-      setScanResult({ status: 'success', message: '✅ ENTRY GRANTED', student: attendee, timestamp: cleanTimestamp });
-      fetchStats();
-    } else {
-      const { data: existing, error: fetchError } = await supabase
-        .from('attendees')
-        .select('*')
-        .eq('hash_string', decodedText)
-        .single();
-      if (fetchError || !existing) {
-        setScanResult({ status: 'error', message: '❌ INVALID PASS: Not found.' });
-      } else if (existing.is_scanned) {
-        setScanResult({ status: 'already_scanned', message: '⚠️ ALREADY SCANNED', student: existing, timestamp: existing.scan_timestamp || '' });
-      } else {
-        setScanResult({ status: 'error', message: '❌ UNKNOWN STATE' });
+    try {
+      if (html5QrcodeRef.current && isScanningRef.current) {
+        try { await html5QrcodeRef.current.pause(true); } catch { /* already paused */ }
       }
+      const code = decodedText.trim();
+      const cleanTimestamp = getReadableTimestamp();
+      const { data: updated, error } = await supabase
+        .from('attendees')
+        .update({ is_scanned: true, scan_timestamp: cleanTimestamp })
+        .eq('hash_string', code)
+        .eq('is_scanned', false)
+        .select();
+
+      if (error) {
+        setScanResult({ status: 'error', message: '❌ DB error. Try again.' });
+      } else if (updated && updated.length > 0) {
+        setScanResult({ status: 'success', message: '✅ ENTRY GRANTED', student: updated[0], timestamp: cleanTimestamp });
+        fetchStats();
+      } else {
+        const { data: existing, error: fetchError } = await supabase
+          .from('attendees')
+          .select('*')
+          .eq('hash_string', code)
+          .maybeSingle();
+        if (fetchError || !existing) {
+          setScanResult({ status: 'error', message: '❌ INVALID PASS: Not found.' });
+        } else if (existing.is_scanned) {
+          setScanResult({ status: 'already_scanned', message: '⚠️ ALREADY SCANNED', student: existing, timestamp: existing.scan_timestamp || '' });
+        } else {
+          setScanResult({ status: 'error', message: '❌ UNKNOWN STATE' });
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      setScanResult({ status: 'error', message: '❌ Network error. Try again.' });
     }
+
+    // Show the result for 2.5s, then clear it and start scanning again.
     setTimeout(async () => {
       setScanResult({ status: null, message: '' });
-      if (html5QrcodeRef.current && isScanningRef.current) {
-        await html5QrcodeRef.current.resume();
-      }
+      try {
+        if (html5QrcodeRef.current && isScanningRef.current) {
+          await html5QrcodeRef.current.resume();
+        }
+      } catch { /* scanner was stopped meanwhile */ }
+      processingRef.current = false;
     }, 2500);
   }, [fetchStats]);
 
@@ -128,8 +154,8 @@ export default function ScannerPage() {
       );
       isScanningRef.current = true;
       setIsScanning(true);
-    } catch (err: any) {
-      setCameraError(`Failed to start camera: ${err?.message || 'Unknown error'}`);
+    } catch (err) {
+      setCameraError(`Failed to start camera: ${err instanceof Error ? err.message : String(err)}`);
     }
   }, [selectedCameraId, onScanSuccess]);
 
@@ -158,8 +184,8 @@ export default function ScannerPage() {
           );
           isScanningRef.current = true;
           setIsScanning(true);
-        } catch (err: any) {
-          setCameraError(`Failed to switch camera: ${err?.message || 'Unknown error'}`);
+        } catch (err) {
+          setCameraError(`Failed to switch camera: ${err instanceof Error ? err.message : String(err)}`);
         }
       }, 300);
     }
@@ -167,12 +193,15 @@ export default function ScannerPage() {
 
   const handleManualSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return;
+    // Remove characters that have a special meaning inside a Supabase filter string
+    const q = searchQuery.trim().replace(/[,()%_*\\]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!q) return;
     setSearching(true);
     const { data, error } = await supabase
       .from('attendees')
       .select('*')
-      .or(`name.ilike.%${searchQuery}%,registration.ilike.%${searchQuery}%`);
+      .or(`name.ilike.%${q}%,registration.ilike.%${q}%`)
+      .limit(25);
     if (!error) setSearchResults(data || []);
     setSearching(false);
   };

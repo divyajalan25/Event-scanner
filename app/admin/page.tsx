@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import * as XLSX from 'xlsx';
 import { supabase } from '../supabase';
-import QRCode from 'qrcode';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -25,6 +24,7 @@ export default function AdminDashboard() {
   const [retryLoading, setRetryLoading] = useState(false);
   const [retryStatus, setRetryStatus] = useState('');
   const [retryFailedCount, setRetryFailedCount] = useState<number | null>(null);
+  const stopAutoRef = useRef(false);
 
   useEffect(() => {
     async function checkUser() {
@@ -43,34 +43,151 @@ export default function AdminDashboard() {
     router.push('/');
   };
 
-  const getReadableTimestamp = () => {
-    return new Date().toLocaleString('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
+  // Sends the logged-in admin's token so the server can verify who is calling.
+  async function callApi(path: string, body: unknown) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      router.push('/login');
+      throw new Error('Session expired. Please log in again.');
+    }
+    const res = await fetch(path, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify(body),
     });
-  };
-
-  // Email format validator
-  const isValidEmail = (email: string): boolean => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  };
-
-  // 1. Bulk File Upload Handler (Excel / CSV)
-  const CHUNK_SIZE = 500;
-
-  function chunkArray<T>(arr: T[], size: number): T[][] {
-    const out: T[][] = [];
-    for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-    return out;
+    const json = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, json };
   }
 
+  // ── Column detection for uploaded sheets ──────────────────────────────────
+  const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  // 1) exact header match first, 2) then a safer "contains" match
+  const REG_EXACT = ['registrationnumber', 'registrationno', 'regno', 'regnumber', 'registration', 'reg', 'rollno', 'rollnumber', 'roll', 'enrollmentnumber', 'enrollmentno', 'enrollment', 'studentid', 'id'];
+  const REG_CONTAINS = ['registration', 'regno', 'rollno', 'roll', 'enrol'];
+  const EMAIL_EXACT = ['email', 'emailid', 'emailaddress', 'mail', 'mailid', 'email1'];
+  const EMAIL_CONTAINS = ['email', 'mail'];
+  const NAME_EXACT = ['name', 'fullname', 'studentname', 'participantname', 'candidatename'];
+  const NAME_CONTAINS = ['name'];
+
+  function pickColumn(headers: string[], exact: string[], contains: string[], avoid: string[] = []) {
+    for (const want of exact) {
+      const hit = headers.find((h) => norm(h) === want);
+      if (hit) return hit;
+    }
+    for (const want of contains) {
+      const hit = headers.find((h) => norm(h).includes(want) && !avoid.some((a) => norm(h).includes(a)));
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  // ── Automatic sending loop ────────────────────────────────────────────────
+  // Calls the server again and again until every email is sent. The server decides how
+  // many may go out (100 per 15 minutes, one every ~2 seconds); this loop just keeps asking.
+  const wait = async (ms: number, label: (secondsLeft: number) => void) => {
+    const end = Date.now() + ms;
+    while (!stopAutoRef.current && Date.now() < end) {
+      label(Math.ceil((end - Date.now()) / 1000));
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  };
+
+  const fmt = (sec: number) => `${Math.floor(sec / 60)}m ${String(sec % 60).padStart(2, '0')}s`;
+
+  const startAuto = async () => {
+    if (retryLoading) return;
+    stopAutoRef.current = false;
+    setRetryLoading(true);
+    setRetryFailedCount(null);
+    let first = true;
+    let totalSent = 0;
+    let errorsInRow = 0;
+
+    try {
+      while (!stopAutoRef.current) {
+        setRetryStatus(`Sending emails... (${totalSent} sent in this session)`);
+        let json;
+        try {
+          ({ json } = await callApi('/api/email-worker', { resetAttempts: first }));
+        } catch (err) {
+          json = { error: err instanceof Error ? err.message : 'Network error' };
+        }
+
+        if (json.remaining === undefined) {
+          errorsInRow++;
+          if (errorsInRow >= 5) {
+            setRetryStatus(`Error: ${json.error || 'Email worker failed.'}\nStopped after 5 failed attempts. Fix the problem and press Start again.`);
+            return;
+          }
+          await wait(60_000, (s) => setRetryStatus(`Error: ${json.error || 'Email worker failed.'}\nTrying again in ${fmt(s)}...`));
+          continue;
+        }
+
+        errorsInRow = 0;
+        first = false;
+        totalSent += json.sent || 0;
+        setRetryFailedCount(json.remaining);
+
+        const usageLine = Array.isArray(json.usage) && json.usage.length > 0
+          ? `\n• This batch: ${(json.batchUsage || []).map((n: number, i: number) => `mailbox ${i + 1}: ${n}`).join(' | ')}\n• Last 24h: ${json.usage.map((n: number, i: number) => `mailbox ${i + 1}: ${n}/${json.dailyLimit}`).join(' | ')}`
+          : '';
+
+        const extra =
+          usageLine +
+          (json.noEmail ? `\n• ${json.noEmail} student(s) have an empty email column and cannot be mailed.` : '') +
+          (json.gaveUp ? `\n• ${json.gaveUp} email(s) failed 20 times and were given up.` : '') +
+          (json.errors?.length ? `\n• Last error: ${json.errors[0]}` : '');
+
+        if (json.remaining === 0) {
+          setRetryStatus(`✅ All done! ${totalSent} email(s) sent in this session. Nothing is pending.${extra}`);
+          return;
+        }
+        if (json.gaveUp && json.gaveUp >= json.remaining) {
+          setRetryStatus(`⚠️ ${json.remaining} email(s) could not be sent after many tries. Check the SMTP settings or the email addresses, then press Start again.${extra}`);
+          return;
+        }
+
+        // Decide how long to wait before asking again
+        const waitMs = (json.windowFull || json.dailyFull) && json.nextBatchInMinutes
+          ? json.nextBatchInMinutes * 60_000 + 15_000
+          : json.processed === 0
+            ? 120_000   // everything left is waiting to be retried
+            : 5_000;
+
+        const reason = json.dailyFull
+          ? 'Daily limit reached on all mailboxes. Checking again in'
+          : json.windowFull
+          ? 'Batch done - break. Next batch in'
+          : json.processed === 0
+            ? 'Failed emails retry in'
+            : 'Continuing in';
+
+        await wait(waitMs, (sec) =>
+          setRetryStatus(
+            `⏳ ${totalSent} sent this session, ${json.remaining} still pending.\n${reason} ${fmt(sec)}. Keep this tab open.${extra}`
+          )
+        );
+      }
+      setRetryStatus('Stopped. Nothing is lost: press Start to continue where it left off.');
+    } finally {
+      setRetryLoading(false);
+    }
+  };
+
+  const stopAuto = () => {
+    stopAutoRef.current = true;
+  };
+
+  // 1. Bulk upload (CSV / Excel). Parsing happens here; saving happens on the server.
+  const CHUNK_SIZE = 300;
+
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
     if (!file) return;
 
     setLoading(true);
@@ -79,101 +196,75 @@ export default function AdminDashboard() {
     try {
       const data = await file.arrayBuffer();
       const workbook = XLSX.read(data, { type: 'array' });
-      const sheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[sheetName];
-      const rawRows = XLSX.utils.sheet_to_json<any>(worksheet);
+      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(worksheet);
 
       if (rawRows.length === 0) {
-        setStatusMessage('The uploaded file is empty.');
-        setLoading(false);
+        setStatusMessage('Could not read any rows: the uploaded file is empty.');
         return;
       }
 
-      setStatusMessage(`Analyzing ${rawRows.length} records and auto-detecting columns...`);
+      const headers = Object.keys(rawRows[0]);
+      const regCol = pickColumn(headers, REG_EXACT, REG_CONTAINS);
+      const emailCol = pickColumn(headers, EMAIL_EXACT, EMAIL_CONTAINS);
+      const nameCol = pickColumn(headers, NAME_EXACT, NAME_CONTAINS, ['user', 'nick', 'father', 'mother', 'parent']);
 
-      const findColumnValue = (row: any, keywords: string[]): string => {
-        const keys = Object.keys(row);
-        for (const keyword of keywords) {
-          const matchedKey = keys.find((k) => k.toLowerCase().includes(keyword.toLowerCase()));
-          if (matchedKey && row[matchedKey] !== undefined && row[matchedKey] !== null) {
-            return String(row[matchedKey]).trim();
-          }
-        }
-        return '';
-      };
-
-      const students = rawRows
-        .map((row) => {
-          const name = findColumnValue(row, ['name', 'full name', 'student name']);
-          const reg_no = findColumnValue(row, ['reg', 'roll', 'registration', 'id', 'enrollment']);
-          const email = findColumnValue(row, ['email', 'mail', 'e-mail']);
-          return { name, reg_no, email };
-        })
-        .filter((s) => s.reg_no !== '');
-
-      if (students.length === 0) {
-        setStatusMessage('Could not find a valid registration/roll number column. Check your headers.');
-        setLoading(false);
+      if (!regCol) {
+        setStatusMessage(`Could not find a registration / roll number column. Headers found: ${headers.join(', ')}`);
         return;
       }
 
-      const recordsToInsert = students.map((student) => {
-        const hashString = `${student.reg_no}-${Math.random().toString(36).substring(2, 10)}`;
-        const cleanedEmail = student.email ? student.email.trim() : '';
-        const finalEmail = cleanedEmail !== '' && cleanedEmail.toLowerCase() !== 'null' && isValidEmail(cleanedEmail) ? cleanedEmail : null;
+      const records = rawRows
+        .map((row) => ({
+          registration: String(row[regCol] ?? '').trim(),
+          name: nameCol ? String(row[nameCol] ?? '').trim() : '',
+          email: emailCol ? String(row[emailCol] ?? '').trim() : '',
+        }))
+        .filter((r) => r.registration !== '');
 
-        return {
-          registration: student.reg_no,
-          name: student.name || 'Attendee',
-          email: finalEmail,
-          hash_string: hashString,
-          is_scanned: false,
-          scan_timestamp: null,
-          email_sent: false,
-          email_timestamp: null,
-        };
-      });
+      const detected = `Columns used -> Registration: "${regCol}", Name: "${nameCol ?? 'none'}", Email: "${emailCol ?? 'none'}".`;
 
-      const insertedRecords: typeof recordsToInsert = [];
-      const chunks = chunkArray(recordsToInsert, CHUNK_SIZE);
+      let added = 0;
+      let skipped = 0;
+      let invalid = rawRows.length - records.length;
+      let queued = 0;
+      const problems: string[] = [];
+      const totalChunks = Math.ceil(records.length / CHUNK_SIZE);
 
-      for (let i = 0; i < chunks.length; i++) {
-        setStatusMessage(`Saving records ${i * CHUNK_SIZE + 1}-${Math.min((i + 1) * CHUNK_SIZE, recordsToInsert.length)} of ${recordsToInsert.length}...`);
+      for (let i = 0; i < totalChunks; i++) {
+        setStatusMessage(`${detected}\nSaving chunk ${i + 1} of ${totalChunks}...`);
+        const chunk = records.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+        const { ok, json } = await callApi('/api/register', { records: chunk });
 
-        const { data: chunkData, error: chunkError } = await supabase
-          .from('attendees')
-          .upsert(chunks[i], { onConflict: 'registration', ignoreDuplicates: true })
-          .select('registration, name, email, hash_string');
-
-        if (chunkError) {
-          console.error(`Chunk ${i + 1} failed:`, chunkError);
+        if (!ok || !json.success) {
+          problems.push(`Chunk ${i + 1} failed: ${json.error || 'unknown error'}`);
           continue;
         }
-
-        if (chunkData) insertedRecords.push(...(chunkData as typeof recordsToInsert));
+        added += json.added;
+        skipped += json.skipped;
+        invalid += json.invalid;
+        queued += json.emailQueued;
       }
 
-      const skippedCount = recordsToInsert.length - insertedRecords.length;
-
-      if (insertedRecords.length === 0) {
-        setStatusMessage(`Done! No new records added (${skippedCount} already existed or failed).`);
-        setLoading(false);
-        return;
-      }
-
-      const queuedCount = insertedRecords.filter((r) => r.email !== null).length;
-      setStatusMessage(
-        `Done! Added ${insertedRecords.length} new records. ${queuedCount} email(s) queued for automatic delivery. Skipped ${skippedCount} existing/duplicate.`
-      );
-    } catch (err: any) {
+      const lines = [
+        problems.length === 0 ? 'Done!' : 'Finished with problems.',
+        detected,
+        `Added ${added} new record(s). ${queued} email(s) queued - they are sent automatically in batches of 100 every 15 minutes.`,
+        `Skipped ${skipped} already-existing registration number(s). Ignored ${invalid} row(s) without a valid registration number.`,
+        ...problems,
+      ];
+      setStatusMessage(lines.join('\n'));
+      if (queued > 0) void startAuto();
+    } catch (err) {
       console.error(err);
-      setStatusMessage(`An error occurred: ${err.message || 'Execution failed'}`);
+      setStatusMessage(`An error occurred: ${err instanceof Error ? err.message : 'Execution failed'}`);
     } finally {
       setLoading(false);
+      input.value = ''; // allows re-uploading the same file
     }
   };
 
-  // 2. Manual Single Record Addition Handler
+  // 2. Manual single registration
   const handleManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!manualRegNo.trim() || !manualName.trim()) {
@@ -182,189 +273,43 @@ export default function AdminDashboard() {
     }
 
     setManualLoading(true);
-    setManualStatus('Checking & registering participant...');
+    setManualStatus('Registering participant...');
 
     try {
-      const regNo = manualRegNo.trim();
-      const name = manualName.trim();
-      const cleanedEmail = manualEmail ? manualEmail.trim() : '';
-      const finalEmail = cleanedEmail !== '' && cleanedEmail.toLowerCase() !== 'null' && isValidEmail(cleanedEmail) ? cleanedEmail : null;
+      const regNo = manualRegNo.trim().toUpperCase();
+      const { ok, json } = await callApi('/api/register', {
+        records: [{ name: manualName.trim(), registration: regNo, email: manualEmail.trim() }],
+        sendNow: true,
+      });
 
-      // Check if already exists
-      const { data: existing } = await supabase
-        .from('attendees')
-        .select('registration')
-        .eq('registration', regNo)
-        .single();
-
-      if (existing) {
+      if (!ok || !json.success) {
+        setManualStatus(`Error: ${json.error || 'Failed to add record.'}`);
+        return;
+      }
+      if (json.added === 0) {
         setManualStatus(`Error: Registration number "${regNo}" already exists in the database.`);
-        setManualLoading(false);
         return;
       }
 
-      const hashString = `${regNo}-${Math.random().toString(36).substring(2, 10)}`;
-      const timestamp = getReadableTimestamp();
-
-      // Insert record
-      const { error: insertError } = await supabase.from('attendees').insert({
-        registration: regNo,
-        name: name,
-        email: finalEmail,
-        hash_string: hashString,
-        is_scanned: false,
-        scan_timestamp: null,
-        email_sent: false,
-        email_timestamp: null,
-      });
-
-      if (insertError) throw insertError;
-
-      // Send email if provided
-      if (finalEmail) {
-        setManualStatus('Participant saved! Generating QR & sending pass...');
-        const qrCodeDataUrl = await QRCode.toDataURL(hashString);
-
-        // Calculate accountIndex once for this single send
-        const { count: alreadySentCount } = await supabase
-          .from('attendees')
-          .select('*', { count: 'exact', head: true })
-          .eq('email_sent', true);
-        const LIMIT_PER_ACCOUNT = 1900;
-        const accountIndex = Math.floor((alreadySentCount ?? 0) / LIMIT_PER_ACCOUNT);
-
-        const res = await fetch('/api/send-ticket', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name,
-            email: finalEmail,
-            registrationNumber: regNo,
-            qrCodeDataUrl,
-            accountIndex,          // ← passed from pre-calculated value
-          }),
-        });
-
-        const emailResult = await res.json();
-        if (emailResult.success) {
-          await supabase
-            .from('attendees')
-            .update({ email_sent: true, email_timestamp: timestamp })
-            .eq('registration', regNo);
-          setManualStatus(`Success! Registered "${name}" and sent pass via email.`);
-        } else {
-          setManualStatus(`Saved to DB, but email failed to send: ${emailResult.error}`);
-        }
+      if (json.emailQueued === 0) {
+        setManualStatus(`Success! Registered "${manualName.trim()}" with no valid email (no pass mailed).`);
+      } else if (json.send && json.send.sent > 0) {
+        setManualStatus(`Success! Registered "${manualName.trim()}" and sent the pass by email.`);
       } else {
-        setManualStatus(`Success! Registered "${name}" with null email (no pass mailed).`);
+        setManualStatus(
+          `Success! Registered "${manualName.trim()}". The email could not be sent right now` +
+          `${json.send?.error ? ` (${json.send.error})` : ''}, so it is queued and will be retried automatically.`
+        );
       }
 
-      // Reset form fields
       setManualName('');
       setManualRegNo('');
       setManualEmail('');
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setManualStatus(`Error: ${err.message || 'Failed to add manual record.'}`);
+      setManualStatus(`Error: ${err instanceof Error ? err.message : 'Failed to add manual record.'}`);
     } finally {
       setManualLoading(false);
-    }
-  };
-
-  // 3. Retry Failed Emails Handler
-  const handleRetryFailed = async () => {
-    setRetryLoading(true);
-    setRetryStatus('Fetching attendees with failed/pending emails...');
-    setRetryFailedCount(null);
-
-    try {
-      // Fetch all attendees where email was NOT sent but an email address exists
-      const { data: failedRecords, error: fetchError } = await supabase
-        .from('attendees')
-        .select('registration, name, email, hash_string')
-        .eq('email_sent', false)
-        .not('email', 'is', null);
-
-      if (fetchError) throw fetchError;
-      if (!failedRecords || failedRecords.length === 0) {
-        setRetryStatus('✅ No pending emails found. All records with email addresses have been sent successfully.');
-        setRetryFailedCount(0);
-        setRetryLoading(false);
-        return;
-      }
-
-      setRetryFailedCount(failedRecords.length);
-      setRetryStatus(`Found ${failedRecords.length} pending record(s). Calculating SMTP account...`);
-
-      // Calculate accountIndex once before the loop
-      const { count: alreadySentCount } = await supabase
-        .from('attendees')
-        .select('*', { count: 'exact', head: true })
-        .eq('email_sent', true);
-      const LIMIT_PER_ACCOUNT = 1900;
-      const accountIndex = Math.floor((alreadySentCount ?? 0) / LIMIT_PER_ACCOUNT);
-
-      const EMAIL_BATCH_SIZE = 5;
-      const timestamp = getReadableTimestamp();
-      let retried = 0;
-      let succeeded = 0;
-      const failed: string[] = [];
-
-      for (let i = 0; i < failedRecords.length; i += EMAIL_BATCH_SIZE) {
-        const batch = failedRecords.slice(i, i + EMAIL_BATCH_SIZE);
-
-        await Promise.all(
-          batch.map(async (record) => {
-            try {
-              const qrCodeDataUrl = await QRCode.toDataURL(record.hash_string);
-
-              const response = await fetch('/api/send-ticket', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  name: record.name,
-                  email: record.email,
-                  registrationNumber: record.registration,
-                  qrCodeDataUrl,
-                  accountIndex,
-                }),
-              });
-
-              const result = await response.json();
-              if (result.success) {
-                await supabase
-                  .from('attendees')
-                  .update({ email_sent: true, email_timestamp: timestamp })
-                  .eq('registration', record.registration);
-                succeeded++;
-              } else {
-                failed.push(`${record.name} (${record.registration}): ${result.error}`);
-              }
-            } catch (err: any) {
-              failed.push(`${record.name} (${record.registration}): ${err.message || 'Network error'}`);
-            }
-            retried++;
-          })
-        );
-
-        setRetryStatus(`Retrying... ${retried} / ${failedRecords.length} processed (${succeeded} succeeded)`);
-      }
-
-      if (failed.length === 0) {
-        setRetryStatus(`✅ Done! All ${succeeded} pending email(s) sent successfully.`);
-      } else {
-        setRetryStatus(
-          `⚠️ Completed with issues:\n` +
-          `• Succeeded: ${succeeded}\n` +
-          `• Still failed: ${failed.length}\n\n` +
-          `Failed recipients:\n${failed.map((f) => `  - ${f}`).join('\n')}`
-        );
-      }
-    } catch (err: any) {
-      console.error(err);
-      setRetryStatus(`Error: ${err.message || 'Failed to retry emails.'}`);
-    } finally {
-      setRetryLoading(false);
     }
   };
 
@@ -435,7 +380,7 @@ export default function AdminDashboard() {
               </div>
 
               <p className="text-xs text-gray-500 mb-5 leading-relaxed">
-                Upload a Google Sheet export <span className="font-semibold text-gray-700">(.xlsx or .csv)</span>. Columns are auto-detected, invalid emails are skipped, and duplicates are ignored automatically.
+                Upload a Google Sheet export <span className="font-semibold text-gray-700">(.xlsx or .csv)</span>. Columns are auto-detected, registration numbers are saved in UPPERCASE, invalid emails are skipped, and duplicates are ignored automatically.
               </p>
 
               <div className="mt-auto flex flex-col gap-3">
@@ -459,7 +404,7 @@ export default function AdminDashboard() {
                 {statusMessage && (
                   <div className={`p-3.5 rounded-xl text-xs font-medium whitespace-pre-line border ${statusMessage.startsWith('Done') || statusMessage.startsWith('Success')
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : statusMessage.startsWith('An error') || statusMessage.startsWith('Could not')
+                      : statusMessage.startsWith('An error') || statusMessage.startsWith('Could not') || statusMessage.startsWith('Finished with problems')
                         ? 'bg-rose-50 border-rose-200 text-rose-700'
                         : 'bg-blue-50 border-blue-200 text-blue-700'
                     }`}>
@@ -490,7 +435,7 @@ export default function AdminDashboard() {
               </div>
 
               <p className="text-xs text-gray-500 mb-5 leading-relaxed">
-                Add an individual participant. Leave email blank or type <span className="font-semibold text-gray-700">"null"</span> to skip sending a pass.
+                Add an individual participant. Leave email blank or type <span className="font-semibold text-gray-700">&quot;null&quot;</span> to skip sending a pass.
               </p>
 
               <form onSubmit={handleManualSubmit} className="flex flex-col gap-3 mt-auto">
@@ -563,7 +508,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <span className="text-[10px] font-black text-rose-500 uppercase tracking-widest block">Failure Recovery</span>
-                  <h2 className="text-base font-black text-gray-900 leading-tight">Retry Failed Emails</h2>
+                  <h2 className="text-base font-black text-gray-900 leading-tight">Automatic Email Sending</h2>
                 </div>
               </div>
 
@@ -578,25 +523,24 @@ export default function AdminDashboard() {
             </div>
 
             <p className="text-xs text-gray-500 mt-3 mb-5 leading-relaxed">
-              Scans the database for attendees where email delivery failed or was skipped, and retries sending their entry pass.
-              Safe to run multiple times — only unsent emails are retried.
+              Emails are also sent automatically in batches of 100 every 15 minutes. Use this button to send pending passes now (within the batch limit) and give
+              emails that stopped retrying a fresh start. Safe to click multiple times — only unsent emails are sent.
             </p>
 
             <div className="flex flex-col gap-3">
               <button
                 id="retry-failed-emails-btn"
-                onClick={handleRetryFailed}
-                disabled={retryLoading}
+                onClick={retryLoading ? stopAuto : startAuto}
                 className="inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 active:scale-[0.98] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl text-xs font-black tracking-wide transition-all shadow-sm"
               >
                 {retryLoading ? (
                   <>
                     <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Retrying…
+                    Running… click to stop
                   </>
                 ) : (
                   <>
-                    <span>🔁</span> Retry All Failed Emails
+                    <span>▶</span> Start Automatic Sending
                   </>
                 )}
               </button>
