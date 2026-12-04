@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Event Scanner — Hostel Administrative Council",
-  description: "Gate scanner and ticket management for hostel events",
+  title: "QR-Email System",
+  description: "Send QR tickets by email and scan them at the gate",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,6 +1,6 @@
 import nodemailer, { Transporter } from 'nodemailer';
 import QRCode from 'qrcode';
-import { TICKET_HTML } from './ticketTemplate';
+import { EmailTemplate, renderHtml, renderText } from './template';
 
 type SmtpAccount = { user: string; pass: string };
 
@@ -35,23 +35,12 @@ function getTransporter(account: SmtpAccount): Transporter {
   return transporter;
 }
 
-const escapeHtml = (value: string) =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
-function renderTemplate(template: string, vars: Record<string, string>) {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => escapeHtml(vars[key] ?? ''));
-}
-
 export type TicketInput = {
   name: string;
   email: string;
   registration: string;
   hashString: string;
+  template: EmailTemplate;
   /** Which SMTP account to try first (0 = SMTP_USER, 1 = SMTP_USER_2). */
   preferredAccount?: number;
 };
@@ -68,10 +57,10 @@ export async function sendTicketEmail(input: TicketInput): Promise<number> {
 
   const qrBuffer = await QRCode.toBuffer(input.hashString, { width: 440, margin: 1 });
 
-  const html = renderTemplate(TICKET_HTML, {
-    NAME: input.name,
-    REG_NO: input.registration,
-  });
+  const vars = { NAME: input.name, REG_NO: input.registration, EMAIL: input.email };
+  const html = renderHtml(input.template.html, vars);
+  const subject = renderText(input.template.subject, vars);
+  const fromName = renderText(input.template.fromName, vars).replace(/"/g, '');
 
   const first = Math.min(Math.max(0, input.preferredAccount ?? 0), accounts.length - 1);
   const order = [first, ...accounts.map((_, i) => i).filter((i) => i !== first)];
@@ -82,9 +71,9 @@ export async function sendTicketEmail(input: TicketInput): Promise<number> {
     const account = accounts[index];
     try {
       await getTransporter(account).sendMail({
-        from: `"Hostel Events Committee" <${account.user}>`,
+        from: `"${fromName}" <${account.user}>`,
         to: input.email,
-        subject: 'Your ODI Screening Ticket',
+        subject,
         html,
         attachments: [
           {

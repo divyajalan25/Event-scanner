@@ -268,7 +268,7 @@ export default function ScannerPage() {
               <div>
                 <p className="text-[10px] font-black tracking-widest text-[#C99A2E] uppercase mb-0.5">HAC · VIT Bhopal</p>
                 <h1 className="text-xl font-black text-gray-900 leading-tight">Gate Scanner</h1>
-                <p className="text-xs text-gray-400 font-medium mt-0.5">Mister &amp; Miss — Batch Edition 2026</p>
+                <p className="text-xs text-gray-400 font-medium mt-0.5">QR-Email System</p>
               </div>
             </div>
           </div>

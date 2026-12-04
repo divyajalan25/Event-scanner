@@ -1,5 +1,6 @@
 import { getAdminClient } from './supabaseAdmin';
 import { sendTicketEmail, smtpAccountCount } from './mailer';
+import { loadTemplate } from './template';
 
 // ─── Tunables (can be overridden with environment variables) ────────────────
 const BATCH_SIZE = Number(process.env.EMAIL_BATCH_SIZE) || 100;         // emails PER MAILBOX per batch...
@@ -90,6 +91,9 @@ export async function processQueue(options: {
     if (error) throw new Error(`Could not reset attempts: ${error.message}`);
   }
 
+  // The active email design (loaded once per run; throws if it cannot be read)
+  const template = await loadTemplate();
+
   const accounts = Math.max(1, smtpAccountCount());
   const windowStart = new Date(Date.now() - WINDOW_MINUTES * 60_000).toISOString();
   const dayStart = new Date(Date.now() - 24 * 3600_000).toISOString();
@@ -168,6 +172,7 @@ export async function processQueue(options: {
         email: row.email,
         registration: row.registration,
         hashString: row.hash_string,
+        template,
         preferredAccount: accountIndex,
       });
     } catch (e) {

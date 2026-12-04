@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import * as XLSX from 'xlsx';
+import QRCode from 'qrcode';
 import { supabase } from '../supabase';
 
 export default function AdminDashboard() {
@@ -26,6 +27,17 @@ export default function AdminDashboard() {
   const [retryFailedCount, setRetryFailedCount] = useState<number | null>(null);
   const stopAutoRef = useRef(false);
 
+  // Email template card
+  const [tplSubject, setTplSubject] = useState('');
+  const [tplFrom, setTplFrom] = useState('');
+  const [tplHtml, setTplHtml] = useState('');
+  const [tplIsDefault, setTplIsDefault] = useState(true);
+  const [tplUpdatedAt, setTplUpdatedAt] = useState<string | null>(null);
+  const [tplBusy, setTplBusy] = useState(false);
+  const [tplStatus, setTplStatus] = useState('');
+  const [testEmail, setTestEmail] = useState('');
+  const [previewQr, setPreviewQr] = useState('');
+
   useEffect(() => {
     async function checkUser() {
       const { data: { session } } = await supabase.auth.getSession();
@@ -44,23 +56,123 @@ export default function AdminDashboard() {
   };
 
   // Sends the logged-in admin's token so the server can verify who is calling.
-  async function callApi(path: string, body: unknown) {
+  async function callApi(path: string, body?: unknown, method: 'GET' | 'POST' = 'POST') {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       router.push('/login');
       throw new Error('Session expired. Please log in again.');
     }
     const res = await fetch(path, {
-      method: 'POST',
+      method,
       headers: {
-        'Content-Type': 'application/json',
+        ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
         Authorization: `Bearer ${session.access_token}`,
       },
-      body: JSON.stringify(body),
+      body: method === 'POST' ? JSON.stringify(body ?? {}) : undefined,
     });
     const json = await res.json().catch(() => ({}));
     return { ok: res.ok, status: res.status, json };
   }
+
+  // ── Email template ────────────────────────────────────────────────────────
+  type TemplateData = { subject: string; fromName: string; html: string; isDefault: boolean; updatedAt: string | null };
+
+  function applyTemplate(t: TemplateData) {
+    setTplSubject(t.subject);
+    setTplFrom(t.fromName);
+    setTplHtml(t.html);
+    setTplIsDefault(t.isDefault);
+    setTplUpdatedAt(t.updatedAt);
+  }
+
+  async function loadTemplateFromServer() {
+    try {
+      const { ok, json } = await callApi('/api/template', undefined, 'GET');
+      if (ok && json.success) {
+        applyTemplate(json.template);
+        setTplStatus('');
+      } else {
+        setTplStatus(`Error: ${json.error || 'Could not load the email template.'}`);
+      }
+    } catch (err) {
+      setTplStatus(`Error: ${err instanceof Error ? err.message : 'Could not load the email template.'}`);
+    }
+  }
+
+  const handleTemplateFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      setTplHtml(text);
+      setTplStatus(`Loaded "${file.name}" into the editor. Check the preview, then press Save template.`);
+    } catch {
+      setTplStatus('Error: could not read that file.');
+    } finally {
+      input.value = '';
+    }
+  };
+
+  const saveTemplate = async () => {
+    setTplBusy(true);
+    setTplStatus('Saving...');
+    try {
+      const { ok, json } = await callApi('/api/template', { subject: tplSubject, fromName: tplFrom, html: tplHtml });
+      if (ok && json.success) {
+        applyTemplate(json.template);
+        setTplStatus('✅ Saved. All emails sent from now on use this design.');
+      } else {
+        setTplStatus(`Error: ${json.error || 'Could not save.'}`);
+      }
+    } catch (err) {
+      setTplStatus(`Error: ${err instanceof Error ? err.message : 'Could not save.'}`);
+    } finally {
+      setTplBusy(false);
+    }
+  };
+
+  const sendTestEmail = async () => {
+    setTplBusy(true);
+    setTplStatus('Sending test email...');
+    try {
+      const { ok, json } = await callApi('/api/template/test', {
+        email: testEmail.trim(), subject: tplSubject, fromName: tplFrom, html: tplHtml,
+      });
+      setTplStatus(ok && json.success
+        ? `✅ Test email sent to ${testEmail.trim()}. Check the inbox (and spam).`
+        : `Error: ${json.error || 'Test email failed.'}`);
+    } catch (err) {
+      setTplStatus(`Error: ${err instanceof Error ? err.message : 'Test email failed.'}`);
+    } finally {
+      setTplBusy(false);
+    }
+  };
+
+  const resetTemplate = async () => {
+    if (!window.confirm('Go back to the built-in default email? Your saved design will be removed.')) return;
+    setTplBusy(true);
+    try {
+      const { ok, json } = await callApi('/api/template', { reset: true });
+      if (ok && json.success) {
+        applyTemplate(json.template);
+        setTplStatus('Reset to the built-in default.');
+      } else {
+        setTplStatus(`Error: ${json.error || 'Could not reset.'}`);
+      }
+    } catch (err) {
+      setTplStatus(`Error: ${err instanceof Error ? err.message : 'Could not reset.'}`);
+    } finally {
+      setTplBusy(false);
+    }
+  };
+
+  // Live preview: same placeholder rules as the server, with sample data
+  const previewHtml = tplHtml
+    .replace(/\{\{\s*QR\s*\}\}|cid:ticketqr/g, previewQr)
+    .replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key: string) =>
+      (({ NAME: 'Sample Student', REG_NO: '25ABC1234', EMAIL: 'student@example.com' }) as Record<string, string>)[key] ?? ''
+    );
 
   // ── Column detection for uploaded sheets ──────────────────────────────────
   const norm = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -313,6 +425,17 @@ export default function AdminDashboard() {
     }
   };
 
+  useEffect(() => {
+    if (!authorized) return;
+    const timer = setTimeout(() => { void loadTemplateFromServer(); }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authorized]);
+
+  useEffect(() => {
+    QRCode.toDataURL('SAMPLE-QR-CODE', { width: 240, margin: 1 }).then(setPreviewQr).catch(() => {});
+  }, []);
+
   if (!authorized) {
     return (
       <main className="min-h-screen bg-gradient-to-br from-slate-50 to-gray-100 flex items-center justify-center font-sans">
@@ -335,7 +458,7 @@ export default function AdminDashboard() {
               Restricted Access
             </span>
             <h1 className="text-lg font-black tracking-tight text-gray-900 leading-tight">
-              Mister &amp; Miss — Admin Portal
+              QR-Email System — Admin Portal
             </h1>
           </div>
           <button
@@ -358,6 +481,121 @@ export default function AdminDashboard() {
           <p className="text-xs font-semibold text-amber-800">
             You are logged in as an administrator. Changes here directly affect the event database.
           </p>
+        </div>
+
+        {/* SECTION 0: Email template (changes per event) */}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="h-1 bg-gradient-to-r from-[#D4AF37] to-[#C99A2E]" />
+          <div className="p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <h2 className="text-base font-black text-gray-900 leading-tight">Email Template</h2>
+                <p className="text-xs text-gray-500 mt-1 max-w-2xl">
+                  The design of the email every student receives. Change it for each event: upload an .html file (or paste
+                  the code), check the preview, send yourself a test, then save. Unsent emails use the saved design.
+                </p>
+              </div>
+              <span className={`text-[11px] font-bold px-3 py-1 rounded-full border ${tplIsDefault ? 'bg-gray-50 text-gray-600 border-gray-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
+                {tplIsDefault ? 'Using built-in default' : `Custom template saved${tplUpdatedAt ? ' · ' + new Date(tplUpdatedAt).toLocaleString('en-IN') : ''}`}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label className="block">
+                <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wide">Email subject</span>
+                <input
+                  value={tplSubject}
+                  onChange={(e) => setTplSubject(e.target.value)}
+                  placeholder="Your ticket for Mister & Miss"
+                  className="mt-1 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
+                />
+              </label>
+              <label className="block">
+                <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wide">Sender name</span>
+                <input
+                  value={tplFrom}
+                  onChange={(e) => setTplFrom(e.target.value)}
+                  placeholder="Hostel Events Committee"
+                  className="mt-1 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
+                />
+              </label>
+            </div>
+
+            <div className="flex items-center gap-3 flex-wrap">
+              <label className="inline-flex items-center gap-2 bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors">
+                📂 Upload HTML file
+                <input type="file" accept=".html,.htm,text/html" onChange={handleTemplateFile} className="hidden" />
+              </label>
+              <span className="text-[11px] text-gray-500">
+                Placeholders: <code className="bg-gray-100 px-1 rounded">{'{{NAME}}'}</code>{' '}
+                <code className="bg-gray-100 px-1 rounded">{'{{REG_NO}}'}</code>{' '}
+                <code className="bg-gray-100 px-1 rounded">{'{{EMAIL}}'}</code> and the QR image:{' '}
+                <code className="bg-gray-100 px-1 rounded">{'<img src="{{QR}}">'}</code> (required). Also work in subject / sender.
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <label className="block">
+                <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wide">HTML code (edit or paste here)</span>
+                <textarea
+                  value={tplHtml}
+                  onChange={(e) => setTplHtml(e.target.value)}
+                  spellCheck={false}
+                  className="mt-1 w-full h-[460px] border border-gray-300 rounded-xl px-3 py-2 text-[11px] font-mono leading-snug focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
+                />
+              </label>
+              <div>
+                <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wide">Live preview (sample data)</span>
+                <iframe
+                  title="Email preview"
+                  sandbox=""
+                  srcDoc={previewHtml}
+                  className="mt-1 w-full h-[460px] bg-white border border-gray-300 rounded-xl"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-end gap-3 flex-wrap">
+              <button
+                onClick={saveTemplate}
+                disabled={tplBusy || !tplHtml.trim()}
+                className="bg-gradient-to-r from-[#D4AF37] to-[#C99A2E] text-white px-5 py-2.5 rounded-xl text-xs font-black shadow-sm disabled:opacity-50"
+              >
+                💾 Save template
+              </button>
+              <label className="block">
+                <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wide">Send a test to</span>
+                <input
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="mt-1 block w-56 border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50"
+                />
+              </label>
+              <button
+                onClick={sendTestEmail}
+                disabled={tplBusy || !testEmail.trim() || !tplHtml.trim()}
+                className="bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 px-4 py-2.5 rounded-xl text-xs font-bold disabled:opacity-50"
+              >
+                ✉️ Send test email
+              </button>
+              {!tplIsDefault && (
+                <button
+                  onClick={resetTemplate}
+                  disabled={tplBusy}
+                  className="text-xs font-bold text-rose-600 hover:underline disabled:opacity-50 px-2 py-2.5"
+                >
+                  Reset to built-in default
+                </button>
+              )}
+            </div>
+
+            {tplStatus && (
+              <div className={`text-xs font-semibold whitespace-pre-wrap rounded-xl px-4 py-3 border ${tplStatus.startsWith('Error') ? 'bg-rose-50 border-rose-200 text-rose-700' : tplStatus.startsWith('✅') ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-blue-50 border-blue-200 text-blue-700'}`}>
+                {tplStatus}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Two-column grid */}

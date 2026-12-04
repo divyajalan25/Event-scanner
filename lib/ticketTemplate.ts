@@ -1,4 +1,5 @@
-// Email HTML for the ticket. Placeholders: {{NAME}}, {{REG_NO}}. The QR is attached inline as cid:ticketqr.
+// Built-in DEFAULT email, used until you save your own in the admin portal (Email Template card).
+// Placeholders: {{NAME}}, {{REG_NO}}, {{EMAIL}} and {{QR}} (the QR image).
 export const TICKET_HTML = `<!DOCTYPE html>
 <html lang="en" dir="ltr" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -224,3 +225,6 @@ export const TICKET_HTML = `<!DOCTYPE html>
 </html>
 
 `;
+
+export const DEFAULT_SUBJECT = 'Your ODI Screening Ticket';
+export const DEFAULT_FROM_NAME = 'Hostel Events Committee';
